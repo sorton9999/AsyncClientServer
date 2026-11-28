@@ -1,30 +1,34 @@
 ﻿using CliServLib;
-using TcpLib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TcpLib;
 
 namespace TaskCommon
 {
-    public abstract class MessageHandlerBase : IMessageHandler
+    /// <summary>
+    /// Abstract base class for message handlers.
+    /// 
+    /// Implements CliServLib.IMessageHandler (the authoritative interface)
+    /// and provides common message handling logic.
+    /// 
+    /// Architecture Note:
+    /// - CliServLib.IMessageHandler is the primary interface (infrastructure layer)
+    /// - This class extends it with TaskCommon-specific behavior (domain layer)
+    /// - TaskCommon depends on CliServLib (one-way dependency)
+    /// - CliServLib does NOT depend on TaskCommon (avoiding circular refs)
+    /// </summary>
+    public abstract class MessageHandlerBase : CliServLib.IMessageHandler
     {
         //private object lockObj = new object();
-        private MessageTypesEnum _messageType;
 
         protected MessageHandlerBase()
         {
-            _messageType = MessageTypesEnum.FILE_MSG_TYPE;
         }
 
-        public MessageTypesEnum MessageId
-        {
-            get { return _messageType; }
-            private set { _messageType = value; }
-        }
-
-        public bool Handle(Client client, MessageData message, IMessageImpl action, object handlerArgs)
+        public bool Handle(Client client, MessageData message, CliServLib.IMessageImpl action, object handlerArgs)
         {
             if (client == null || message == null)
             {
@@ -43,14 +47,14 @@ namespace TaskCommon
             return retVal;
         }
 
-        abstract public bool HandleMessage(Client client, MessageData messageData, IMessageImpl action);
+        abstract public bool HandleMessage(Client client, MessageData messageData, CliServLib.IMessageImpl action);
 
-        abstract public void SetHandlerData(object data, IMessageImpl action);
+        abstract public void SetHandlerData(object data, CliServLib.IMessageImpl action);
 
 
-        private IMessageHandler GetMessageHandler()
+        private CliServLib.IMessageHandler GetMessageHandler()
         {
-            return new MessageHandler();
+            return new CliServLib.MessageHandler();
         }
     }
 }

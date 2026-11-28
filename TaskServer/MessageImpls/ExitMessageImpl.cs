@@ -8,7 +8,7 @@ using TcpLib;
 
 namespace TaskServer
 {
-    public class ExitMessageImpl : IMessageImpl
+    public class ExitMessageImpl : CliServLib.IMessageImpl
     {
         MessageServer _server = null;
 
@@ -46,7 +46,7 @@ namespace TaskServer
                 msg.name = messageData.name;
                 msg.response = false;
                 msg.message = String.Format("[{0}] has left.", messageData.name);
-                IMessageImpl impl = MessageImplFactory.Instance().MakeMessageImpl((int)MessageImplFactory.MessageFactoryTypesEnum.GLOBAL_MSG_TYPE, client.ClientHandle);
+                CliServLib.IMessageImpl impl = MessageImplFactory.Instance().MakeMessageImpl((int)TaskCommon.MessageTypesEnum.GLOBAL_MSG_TYPE, client.ClientHandle);
                 if (impl != default(IMessageImpl))
                 {
                     handleExit = _server.ServerMessageHandler.Handle(client, msg, impl, _server);

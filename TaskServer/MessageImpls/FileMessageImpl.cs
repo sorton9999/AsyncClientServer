@@ -9,7 +9,7 @@ using TcpLib;
 
 namespace TaskServer
 {
-    public class FileMessageImpl : IMessageImpl
+    public class FileMessageImpl : CliServLib.IMessageImpl
     {
         private MessageServer _server = null;
 

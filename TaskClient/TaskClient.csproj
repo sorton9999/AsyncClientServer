@@ -63,6 +63,12 @@
       <SubType>Designer</SubType>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TaskCommon\TaskCommon.csproj">
+      <Project>{1f69dbf9-7816-4f2e-915c-0ae944c9ced3}</Project>
+      <Name>TaskCommon</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

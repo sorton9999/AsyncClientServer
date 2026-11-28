@@ -17,6 +17,9 @@ namespace CliServLib
         private ThreadedSender sender;
         private ClientData<T> clientData;
 
+        private bool receiverStarted = false;
+        private bool senderStarted = false;
+
         public ServiceController(Socket clientSocket, int size)
         {
             clientData = new ClientData<T>(size);
@@ -79,6 +82,18 @@ namespace CliServLib
             private set { sender = value; }
         }
 
+        public bool ReceiverStarted
+        {
+            get { return receiverStarted; }
+            set { receiverStarted = value; }
+        }
+
+        public bool SenderStarted
+        {
+            get { return senderStarted; }
+            set { senderStarted = value; }
+        }
+
         public ClientData<T> SetClient
         {
             get { return clientData; }
@@ -88,33 +103,52 @@ namespace CliServLib
         public void StartController(object obj)
         {
             Console.WriteLine("Starting client {0}.", ClientHandle);
+            receiverStarted = true;
             receiver.Run(obj);
+
+            senderStarted = true;
             sender.Run(obj);
+        }
+
+        public void StartReceiverOnly(object obj)
+        {
+            Console.WriteLine("Starting receiver for client {0}.", ClientHandle);
+
+            receiverStarted = true;
+            receiver.Run(obj);
         }
 
         public bool StopController()
         {
-            bool retVal = false;
             Console.WriteLine("Stopping services for Client {0}", ClientHandle);
             try
             {
-                receiver.StopLoopAction.Invoke();
-                sender.StopLoopAction.Invoke();
-                //Result sendResponse = sender.StopLoopResult();
+                if (receiverStarted)
+                {
+                    receiver.StopLoopAction.Invoke();
+                    receiverStarted = false;
+                }
+
+                if (senderStarted)
+                {
+                    sender.StopLoopAction.Invoke();
+                    senderStarted = false;
+                }
+
                 clientData.ClearSocket();
-                retVal = true;
+                return true;
             }
             catch (Exception e)
             {
-                retVal = false;
                 Console.WriteLine("Stopping Client Exception: {0}", e.Message);
+                return false;
             }
-            return retVal;
         }
 
         public bool ClientDone()
         {
-            return (Receiver.IsDone() && Sender.IsDone());
+            return (!receiverStarted || Receiver.IsDone())
+                && (!senderStarted || Sender.IsDone());
         }
 
         public long ClientHandle

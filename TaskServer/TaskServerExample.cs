@@ -93,6 +93,9 @@ namespace TaskServer
                 .ConfigureAwait(false);
 
             var bytesReceived = receiveResult.Value;
+            Program.Log($"Bytes Received: {bytesReceived}", TcpLib.Diagnostics.LogLevel.Debug);
+            Program.GetConfiguration().Metrics.RecordMessageReceived(bytesReceived);
+
             if (bytesReceived == 0)
             {
                 return Result.Fail<string>("Error reading message from client, no data was received");

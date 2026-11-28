@@ -49,7 +49,7 @@ namespace TcpLib
                         }
                     }
                     // We're connected here.  Break out of loop and send OK.
-                    if (cycles > MaxCycles)
+                    if (connectTask.IsCompleted && !connectTask.IsFaulted)
                     {
                         break;
                     }

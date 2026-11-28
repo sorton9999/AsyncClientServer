@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CliServLib;
+using TaskCommon;
 
 namespace TaskServer
 {
-    public class MessageImplFactory : IMessageImplFactory
+    public class MessageImplFactory : CliServLib.IMessageImplFactory
     {
         /// <summary>
         /// The message types defined for this implementation
@@ -37,7 +38,7 @@ namespace TaskServer
         /// We are storing the impl objects since we will reuse them during the run.  Once an impl is created
         /// it stays available and the existing instantiation will be returned.
         /// </summary>
-        private readonly Dictionary<long, Dictionary<MessageFactoryTypesEnum, IMessageImpl>> implStore = new Dictionary<long, Dictionary<MessageFactoryTypesEnum, IMessageImpl>>();
+        private readonly Dictionary<long, Dictionary<MessageFactoryTypesEnum, CliServLib.IMessageImpl>> implStore = new Dictionary<long, Dictionary<MessageFactoryTypesEnum, CliServLib.IMessageImpl>>();
 
         /// <summary>
         /// Instance accessor that follows the Singleton pattern
@@ -72,9 +73,9 @@ namespace TaskServer
         /// <param name="msgType">The incoming message type</param>
         /// <param name="clientHandle">The client that sent the message</param>
         /// <returns>IMessageImpl</returns>
-        public IMessageImpl MakeMessageImpl(int msgType, long clientHandle)
+        public CliServLib.IMessageImpl MakeMessageImpl(int msgType, long clientHandle)
         {
-            IMessageImpl impl = default;
+            CliServLib.IMessageImpl impl = default;
 
             bool success = Enum.TryParse(msgType.ToString(), out MessageFactoryTypesEnum msgFactoryType);
 
@@ -87,7 +88,7 @@ namespace TaskServer
 
             // The stored client impls we're looking to reuse.  New clients are created and
             // stored further below.
-            Dictionary<MessageFactoryTypesEnum, IMessageImpl> client;
+            Dictionary<MessageFactoryTypesEnum, CliServLib.IMessageImpl> client;
 
             // The success block.  If we have a client already and it has the impl,
             // just return the impl for re-use.
@@ -110,7 +111,7 @@ namespace TaskServer
 
                 impl = GetMessageImpl(msgType);
 
-                if (impl == default(IMessageImpl))
+                if (impl == default(CliServLib.IMessageImpl))
                 {
                     return impl;
                 }
@@ -119,7 +120,7 @@ namespace TaskServer
                 {
                     if (!clientFound)
                     {
-                        client = new Dictionary<MessageFactoryTypesEnum, IMessageImpl>
+                        client = new Dictionary<MessageFactoryTypesEnum, CliServLib.IMessageImpl>
                             {
                                 { msgFactoryType, impl }
                             };
@@ -148,7 +149,7 @@ namespace TaskServer
         /// </summary>
         /// <param name="msgType">The message type value</param>
         /// <returns>IMessageImpl</returns>
-        public IMessageImpl GetMessageImpl(int msgType)
+        public CliServLib.IMessageImpl GetMessageImpl(int msgType)
         {
             if (Enum.TryParse(msgType.ToString(), out MessageFactoryTypesEnum type))
             {
@@ -188,41 +189,41 @@ namespace TaskServer
         /// A new message type will require a new impl and a new impl creation method to go with it.
         /// </summary>
         /// <returns>IMessageImpl</returns>
-        public delegate IMessageImpl MakeImplD();
+        public delegate CliServLib.IMessageImpl MakeImplD();
 
         readonly Dictionary<MessageFactoryTypesEnum, MakeImplD> MakeImpls = new Dictionary<MessageFactoryTypesEnum, MakeImplD>();
 
-        IMessageImpl MakeExitMessage()
+        CliServLib.IMessageImpl MakeExitMessage()
         {
             return new ExitMessageImpl();
         }
 
-        IMessageImpl MakeAllUsersMessage()
+        CliServLib.IMessageImpl MakeAllUsersMessage()
         {
             return new AllUsersMessageImpl();
         }
 
-        IMessageImpl MakeFileMessage()
+        CliServLib.IMessageImpl MakeFileMessage()
         {
             return new FileMessageImpl();
         }
 
-        IMessageImpl MakeUsersMessage()
+        CliServLib.IMessageImpl MakeUsersMessage()
         {
             return new GetUserNameMessageImpl();
         }
 
-        IMessageImpl MakeGlobalMessage()
+        CliServLib.IMessageImpl MakeGlobalMessage()
         {
             return new GlobalMessageImpl();
         }
 
-        IMessageImpl MakeUserMessage()
+        CliServLib.IMessageImpl MakeUserMessage()
         {
             return new UserMessageImpl();
         }
 
-        IMessageImpl MakeUninitializeMessage()
+        CliServLib.IMessageImpl MakeUninitializeMessage()
         {
             return default;
         }

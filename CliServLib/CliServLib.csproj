@@ -51,6 +51,10 @@
     <Compile Include="ClientStore.cs" />
     <Compile Include="CliServDefaults.cs" />
     <Compile Include="CommsLoop.cs" />
+    <Compile Include="Configuration\ClientConfiguration.cs" />
+    <Compile Include="Configuration\ClientConfigurationBuilder.cs" />
+    <Compile Include="Configuration\ServerConfiguration.cs" />
+    <Compile Include="Configuration\ServerConfigurationBuilder.cs" />
     <Compile Include="DefaultDataGetter.cs" />
     <Compile Include="DefaultImpl\DefaultDataGetter.cs" />
     <Compile Include="DefaultImpl\DefaultMessageFactory.cs" />

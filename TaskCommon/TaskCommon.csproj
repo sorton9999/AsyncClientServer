@@ -49,12 +49,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="IMessageImplFactory.cs" />
     <Compile Include="MessageHandler.cs" />
-    <Compile Include="IMessageHandler.cs" />
-    <Compile Include="IMessageImpl.cs" />
     <Compile Include="MessageHandlerBase.cs" />
     <Compile Include="MessageTypes.cs" />
+    <Compile Include="Messaging\DefaultMessageValidator.cs" />
+    <Compile Include="Messaging\IMessageValidator.cs" />
+    <Compile Include="Messaging\MessageRegistry.cs" />
+    <Compile Include="Messaging\MessageRegistryBuilder.cs" />
+    <Compile Include="Messaging\MessageTypeAttribute.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

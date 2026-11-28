@@ -8,6 +8,17 @@ using TcpLib;
 
 namespace TaskCommon
 {
+    /// <summary>
+    /// Default message handler implementation.
+    /// 
+    /// Extends MessageHandlerBase and provides default message handling behavior.
+    /// Uses CliServLib.IMessageImpl (the authoritative interface).
+    /// 
+    /// Architecture Note:
+    /// This class serves as a bridge between the infrastructure layer (CliServLib)
+    /// and domain layer (TaskCommon), properly implementing the interface from
+    /// the infrastructure layer while adding domain-specific behavior.
+    /// </summary>
     public class MessageHandler : MessageHandlerBase
     {
 
@@ -15,12 +26,12 @@ namespace TaskCommon
         {
         }
 
-        public override bool HandleMessage(Client client, MessageData messageData, IMessageImpl action)
+        public override bool HandleMessage(Client client, MessageData messageData, CliServLib.IMessageImpl action)
         {
             return (action.PerformAction(client, messageData));
         }
 
-        public override void SetHandlerData(object data, IMessageImpl action)
+        public override void SetHandlerData(object data, CliServLib.IMessageImpl action)
         {
             action.SetActionData(data);
         }

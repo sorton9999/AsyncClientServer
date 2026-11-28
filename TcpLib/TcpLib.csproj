@@ -43,6 +43,14 @@
   <ItemGroup>
     <Compile Include="AcceptAsync.cs" />
     <Compile Include="ConnectWithTimeoutAsync.cs" />
+    <Compile Include="Diagnostics\ConsoleLogger.cs" />
+    <Compile Include="Diagnostics\ILogger.cs" />
+    <Compile Include="Diagnostics\LogLevel.cs" />
+    <Compile Include="Diagnostics\NullLogger.cs" />
+    <Compile Include="Diagnostics\PerformanceMetrics.cs" />
+    <Compile Include="Exceptions\ConnectionException.cs" />
+    <Compile Include="Exceptions\MessageSerializationException.cs" />
+    <Compile Include="Exceptions\ProtocolException.cs" />
     <Compile Include="GetDataAsync.cs" />
     <Compile Include="IData.cs" />
     <Compile Include="IDataGetter.cs" />
