@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -22,6 +23,8 @@ namespace CliServLib
             EXITING
         }
 
+        private static readonly System.Text.Json.JsonSerializerOptions _jsonOpts = new() { IncludeFields = true };
+
         public byte this[int i]
         {
             get { return data[i]; }
@@ -39,12 +42,6 @@ namespace CliServLib
             State = ClientState.UNINIT;
         }
 
-        //public ClientData(T[] data)
-        //{
-        //    this.data = data;
-        //    State = ClientState.UNINIT;
-        //}
-
         public ClientData(ClientData<T> cIn)
         {
             data = cIn.Data;
@@ -54,12 +51,6 @@ namespace CliServLib
             }
             State = ClientState.DISCONNECTED;
         }
-
-        //public T[] Data
-        //{
-        //    get { return data; }
-        //    set { data = value; }
-        //}
 
         public ClientData(T item)
         {
@@ -131,43 +122,31 @@ namespace CliServLib
             {
                 return null;
             }
-            using (var ms = new MemoryStream())
+            try
             {
-                try
-                {
-                    var bf = new BinaryFormatter();
-                    bf.Serialize(ms, obj);
-                    return ms.ToArray();
-                }
-                catch (Exception)
-                {
-                    return null;
-                }
+                return System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(obj, obj.GetType(), _jsonOpts);
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
         public static U DeserializeFromByteArray<U>(byte[] byteArr)
         {
-            if (byteArr == null)
+            if (byteArr == null || byteArr.Length == 0)
             {
-                return default(U);
+                return default;
             }
-            U obj = default(U);
-            using (var ms = new MemoryStream(byteArr))
-            {
-                try
-                {
-                    var bf = new BinaryFormatter();
-                    //ms.Write(byteArr, 0, byteArr.Length);
-                    //ms.Seek(0, SeekOrigin.Begin);
-                    obj = (U)bf.Deserialize(ms);
-                }
-                catch (Exception)
-                {
 
-                }
+            try
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<U>(byteArr, _jsonOpts);
             }
-            return obj;
+            catch (Exception)
+            {
+                return default;
+            }
         }
     }
 }
