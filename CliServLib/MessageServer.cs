@@ -29,11 +29,11 @@ namespace CliServLib
         private MessageHandler messageHandler = new MessageHandler();
 
 
-        public MessageServer(bool localhost)
+        public MessageServer(bool localhost, int port)
         {
             useLocalhost = localhost;
             AllClientsRemoved = false;
-            listenerThread = new CliServLib.ThreadedListener(useLocalhost);
+            listenerThread = new CliServLib.ThreadedListener(useLocalhost, port);
             ThreadedReceiver.ServerDataReceived += ThreadedReceiver_ServerDataReceived;
             listenerThread.OnClientConnect += ListenerThread_OnClientConnect;
             clients = new CliServLib.ClientStore();

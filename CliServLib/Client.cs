@@ -108,10 +108,18 @@ namespace CliServLib
             controller.StartController(this);
         }
 
+        public void StartReceiverOnly()
+        {
+            controller.StartReceiverOnly(this);
+        }
+
         public bool Stop()
         {
             CancelSource.Cancel();
-            SetMeFreeAsync();
+            if (controller.SenderStarted)
+            {
+                SetMeFreeAsync();
+            }
             return controller.StopController();
         }
 

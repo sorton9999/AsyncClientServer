@@ -8,7 +8,7 @@ using TcpLib;
 
 namespace TaskServer
 {
-    public class GetUserNameMessageImpl : IMessageImpl
+    public class GetUserNameMessageImpl : CliServLib.IMessageImpl
     {
         MessageServer _server = null;
 

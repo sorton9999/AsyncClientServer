@@ -12,6 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using TcpLib;
+using TcpLib.Diagnostics;
 
 namespace TaskClient
 {
@@ -47,6 +48,9 @@ namespace TaskClient
         // Keep track of last operation result for rec/send
         Result rcvResult;
         Result sndResult;
+
+        private ILogger _logger;
+        private PerformanceMetrics _metrics;
 
         // Connection object
         ClientConnectAsync conn = new ClientConnectAsync();
@@ -227,8 +231,16 @@ namespace TaskClient
                 Console.WriteLine("<<< Reset detected.  Hit ENTER before typing name. >>>");
                 reset = false;
             }
-            Console.Write("Enter a Name: ");
-            name = Console.ReadLine();
+            if (String.IsNullOrEmpty(Program.GetConfiguration().ClientName))
+            {
+                Console.Write("No Client Name Provided.  Please Enter a Name.");
+                name = Console.ReadLine();
+            }
+            else
+            {
+                name = Program.GetConfiguration().ClientName;
+                Console.WriteLine("Using Client Name: " + name);
+            }
             MessageData sendData = new MessageData();
             sendData.name = name;
             MessageData eventData = null;
@@ -535,6 +547,16 @@ namespace TaskClient
         {
             var handle = GetStdHandle(STD_INPUT_HANDLE);
             FlushFileBuffers(handle);
+        }
+
+        internal void SetLogger(ILogger logger)
+        {
+            _logger = logger;
+        }
+
+        internal void SetMetrics(PerformanceMetrics metrics)
+        {
+            _metrics = metrics;
         }
     }
 

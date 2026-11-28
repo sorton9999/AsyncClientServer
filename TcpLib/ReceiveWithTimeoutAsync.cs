@@ -61,7 +61,7 @@ namespace TcpLib
                         }
                     }
                     msgRecv = true;
-                    if (cycles > MaxCycles)
+                    if (receiveTask.IsCompleted && !receiveTask.IsCanceled && !receiveTask.IsFaulted)
                     {
                         break;
                     }

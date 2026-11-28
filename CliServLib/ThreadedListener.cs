@@ -16,20 +16,26 @@ namespace CliServLib
         public event ConnectionDel OnClientConnect;
         bool loopDone = false;
         bool useLocalhost = false;
+        int _port;
         Socket _listenSocket;
         IDataGetter dataGetter;
 
-        public ThreadedListener(bool localhost)
+        private bool startSender = false;
+
+        public ThreadedListener(bool localhost, int port)
             : base()
         {
             useLocalhost = localhost;
-            dataGetter = new DefaultDataGetter();
+            dataGetter = null;// new DefaultDataGetter();
+            startSender = false;
             StartParam(new ParameterizedThreadStart(ListenLoop));
+            _port = port;
         }
 
         public ThreadedListener(IDataGetter getter)
         {
             dataGetter = getter;
+            startSender = true;
             StartParam(new ParameterizedThreadStart(ListenLoop));
         }
 
@@ -54,7 +60,14 @@ namespace CliServLib
                             try
                             {
                                 // Start the service loops
-                                client.Start();
+                                if (startSender)
+                                {
+                                    client.Start();
+                                }
+                                else
+                                {
+                                    client.StartReceiverOnly();
+                                }
                                 ClientStore.AddClient(client, client.ClientHandle);
                                 OnClientConnect?.Invoke(client);
                             }
@@ -83,7 +96,7 @@ namespace CliServLib
             using (_listenSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
             {
 
-                var serverPort = CliServLib.CliServDefaults.DfltPort;
+                var serverPort = _port > 0 ? _port : CliServLib.CliServDefaults.DfltPort;
                 IPHostEntry ipHostInfo;
 
                 if (useLocalhost)

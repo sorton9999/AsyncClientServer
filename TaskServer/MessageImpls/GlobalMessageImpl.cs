@@ -1,14 +1,18 @@
-﻿using CliServLib;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CliServLib;
 using TcpLib;
 
 namespace TaskServer
 {
-    public class GlobalMessageImpl : IMessageImpl
+    /// <summary>
+    /// Global message implementation - broadcasts to all connected clients.
+    /// Implements CliServLib.IMessageImpl (the authoritative interface).
+    /// </summary>
+    public class GlobalMessageImpl : CliServLib.IMessageImpl  // ← Changed from TaskCommon.IMessageImpl
     {
         MessageServer _server;
 
@@ -42,7 +46,7 @@ namespace TaskServer
             Client curClient = null;
             // Must do the operation async because an action is performed on each
             // client.  This may take a long time if there are many clients.
-            await Task.Factory.StartNew(() =>
+            await Task.Run(() =>
             {
                 while ((curClient = ClientStore.NextClient()) != null)
                 {

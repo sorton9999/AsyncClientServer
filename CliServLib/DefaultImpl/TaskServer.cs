@@ -26,10 +26,10 @@ namespace CliServLib.DefaultImpl
         private MessageServer msgServer = null;
 
 
-        public TaskServer(bool localhost)
+        public TaskServer(bool localhost, int port)
         {
             useLocalhost = localhost;
-            msgServer = new MessageServer(useLocalhost);
+            msgServer = new MessageServer(useLocalhost, port);
             msgServer.MessageFactory = msgFactory;
         }
 

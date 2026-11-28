@@ -47,7 +47,7 @@ namespace TcpLib
                     }
                     // we sent so break out of loop and return OK
                     msgSent = true;
-                    if (cycles > MaxCycles)
+                    if (sendTask.IsCompleted && !sendTask.IsCanceled && !sendTask.IsFaulted)
                     {
                         break;
                     }
