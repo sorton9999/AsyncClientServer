@@ -328,3 +328,5 @@ ASALocalRun/
 
 # MFractors (Xamarin productivity tool) working folder 
 .mfractor/
+/ProjectLifeCycle.txt
+/REFACTORING_CHECKLIST.html
