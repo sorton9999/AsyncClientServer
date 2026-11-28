@@ -1,5 +1,6 @@
 ﻿using CliServLib;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -60,7 +61,6 @@ namespace TaskClient
 
         // Are we resetting?
         bool reset = false;
-
 
         public TaskClientExample(string ip, int port)
         {
@@ -564,43 +564,43 @@ namespace TaskClient
 
     public class SerializeDeserialize
     {
+        private static readonly System.Text.Json.JsonSerializerOptions _jsonOpts = new()
+        {
+            IncludeFields = true
+        };
+
         public static byte[] SerializeToByteArray<U>(U obj)
         {
             if (obj == null)
             {
                 return null;
             }
-            using (var ms = new MemoryStream())
+
+            try
             {
-                var bf = new BinaryFormatter();
-                try
-                {
-                    bf.Serialize(ms, obj);
-                }
-                catch (Exception)
-                { }
-                return ms.ToArray();
+                return System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(obj, obj.GetType(), _jsonOpts);
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 
         public static U DeserializeFromByteArray<U>(byte[] byteArr)
         {
-            if (byteArr == null)
+            if (byteArr == null || byteArr.Length == 0)
             {
-                return default(U);
+                return default;
             }
-            U obj = default(U);
-            using (var ms = new MemoryStream(byteArr))
+
+            try
             {
-                var bf = new BinaryFormatter();
-                try
-                {
-                    obj = (U)bf.Deserialize(ms);
-                }
-                catch (Exception)
-                { }
+                return System.Text.Json.JsonSerializer.Deserialize<U>(byteArr, _jsonOpts);
             }
-            return obj;
+            catch (Exception)
+            {
+                return default;
+            }
         }
     }
 }
